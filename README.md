@@ -9,7 +9,7 @@ Better Proton Calendar. A small Chrome extension for `calendar.proton.me`.
 - Press **E** with an event card open to edit it, including previews opened from search.
 - Press **Enter** in a search-result preview to navigate to the event.
 - Pick a recurring event's scope (**This event**, **This and future events**, **All events**) with one click when updating or deleting it.
-- Press **Cmd + Shift + R** to delete and confirm from the preview card, compact editor, or full editor.
+- Press **Cmd + B** to delete and confirm from the preview card, compact editor, or full editor.
 - After deleting from a preview card with the shortcut, press **Cmd + Z** or click **Undo** in the "Event deleted" notification to restore it.
 - When saving an event moves the calendar to its new date, press **D** to return to the exact view you were on.
 - Press **Shift + ←/→** in week view to move it by one day instead of a week.
@@ -24,7 +24,7 @@ Better Proton Calendar. A small Chrome extension for `calendar.proton.me`.
 4. Disable the two original Tampermonkey scripts to avoid duplicate controls.
 5. Refresh Proton Calendar. Pin **Proton Calentter** in Chrome's extensions menu for easy access to settings.
 
-No build step or Tampermonkey installation is needed. After updating the files, click **Reload** on the extension in `chrome://extensions`, then refresh the calendar. The current version is **1.5.1**; verify that Chrome shows this version after reloading. Earlier search-shortcut updates also reported 1.1.0.
+No build step or Tampermonkey installation is needed. After updating the files, click **Reload** on the extension in `chrome://extensions`, then refresh the calendar. The current version is **1.5.2**; verify that Chrome shows this version after reloading. Earlier search-shortcut updates also reported 1.1.0.
 
 ## Shortcuts
 
@@ -34,7 +34,7 @@ Save only runs while editing the event description, in either editor size. It cl
 
 In the full editor, plain **Enter** also saves from any field except the description (where it adds a new line), and when nothing is focused or selected. It skips focus elsewhere on the page, prompts open over the editor, buttons, links, dropdowns, and fields where Proton already handles Enter itself, such as guest suggestions. It follows the save feature toggle.
 
-The delete shortcut clicks the event's Delete button and confirms the resulting event-deletion prompt, using Proton's currently selected scope (including its default recurring-event choice). From the compact editor, it opens **More options** first because that card has no Delete button. It also works while typing in an event editor with the default modified shortcut. It never searches other cards behind a dialog. New user input, leaving the tab, disabling deletion, or a three-second timeout cancels any pending steps. Delete recognition in editors and confirmations currently requires Proton's English labels. A disabled delete shortcut leaves the key combination to the browser, where Cmd + Shift + R normally reloads the page.
+The delete shortcut clicks the event's Delete button and confirms the resulting event-deletion prompt, using Proton's currently selected scope (including its default recurring-event choice). From the compact editor, it opens **More options** first because that card has no Delete button. It also works while typing in an event editor with the default modified shortcut. It never searches other cards behind a dialog. New user input, leaving the tab, disabling deletion, or a three-second timeout cancels any pending steps. Delete recognition in editors and confirmations currently requires Proton's English labels. A disabled delete shortcut leaves the key combination to the browser. Older versions defaulted to Cmd + Shift + R, which conflicts with reload; saved shortcuts are kept, so reset them in settings to switch.
 
 Proton has no event trash, so undo recreates the event through Proton's own **Duplicate** action, captured just before the shortcut deletes it, and saves the copy automatically. The restored event keeps its calendar, time, title, location, description, and notifications, but gets a new identity; video-conference links and, on free plans, event colors are not restored. Undo is offered only after Proton confirms the deletion, only for deletions started from a preview card, and never for recurring events, single occurrences, or events with participants (where a copy could re-send invitations). It stays available while the notification shows, for at least ten seconds and at most one minute. **Cmd + Z** (or **Ctrl + Z**) is ignored while typing or with a dialog open; any input before the copy saves leaves its editor open for you. Undo follows the delete feature toggle and relies on Proton's English "Event deleted" notification and its internal React handlers, so a Proton update may disable it until selectors are updated.
 

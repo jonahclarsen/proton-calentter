@@ -5,7 +5,7 @@
     save: { key: 'Enter', meta: true, ctrl: false, alt: false, shift: false },
     navigate: { key: 'Enter', meta: false, ctrl: false, alt: false, shift: false },
     edit: { key: 'e', meta: false, ctrl: false, alt: false, shift: false },
-    delete: { key: 'r', meta: true, ctrl: false, alt: false, shift: true },
+    delete: { key: 'b', meta: true, ctrl: false, alt: false, shift: false },
     back: { key: 'd', meta: false, ctrl: false, alt: false, shift: false },
     previousDay: { key: 'ArrowLeft', meta: false, ctrl: false, alt: false, shift: true },
     nextDay: { key: 'ArrowRight', meta: false, ctrl: false, alt: false, shift: true }

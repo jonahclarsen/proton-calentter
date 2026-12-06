@@ -418,7 +418,7 @@ async function installDeletion(page, options = {}) {
 for (const view of ['small', 'medium', 'large']) {
   test(`deletes and confirms from the ${view} event view`, async ({ calendar: { page } }) => {
     await installDeletion(page, { view, delay: 30 });
-    await page.keyboard.press('Meta+Shift+r');
+    await page.keyboard.press('Meta+b');
     await expect(page.locator('body')).toHaveAttribute('data-deletes', '1');
     await expect(page.locator('body')).toHaveAttribute('data-delete-clicks', '1');
     await expect(page.locator('body')).toHaveAttribute('data-more-clicks', view === 'medium' ? '1' : '0');
@@ -435,45 +435,45 @@ test('save works in the medium editor too', async ({ calendar: { page } }) => {
 
 test('deletion preserves the selected recurring-event scope', async ({ calendar: { page } }) => {
   await installDeletion(page, { recurring: true });
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await expect(page.locator('body')).toHaveAttribute('data-deletes', '1');
   await expect(page.locator('body')).toHaveAttribute('data-scope', 'This event');
 });
 
 test('deletion never confirms unrelated dialogs', async ({ calendar: { page } }) => {
   await installDeletion(page, { unrelated: true });
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await expect(page.locator('.modal-two-title')).toHaveText('Delete calendar');
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await expect(page.locator('body')).toHaveAttribute('data-deletes', '0');
   await expect(page.locator('body')).toHaveAttribute('data-delete-clicks', '1');
 });
 
 test('Escape cancels pending deletion and a new press can confirm explicitly', async ({ calendar: { page } }) => {
   await installDeletion(page, { delay: 200 });
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await page.keyboard.press('Escape');
   await expect(page.locator('.confirm-delete')).toBeVisible();
   await expect(page.locator('body')).toHaveAttribute('data-deletes', '0');
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await expect(page.locator('body')).toHaveAttribute('data-deletes', '1');
 });
 
 test('busy deletion and missing editor Delete never fall through to another card', async ({ calendar: { page } }) => {
   await installDeletion(page);
   await page.getByTestId('event-popover:delete').evaluate(button => button.setAttribute('aria-busy', 'true'));
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await expect(page.locator('body')).toHaveAttribute('data-delete-clicks', '0');
   await page.getByTestId('event-popover:delete').evaluate(button => button.setAttribute('aria-busy', 'false'));
   await installDeletion(page, { view: 'large', noDelete: true });
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await expect(page.locator('body')).toHaveAttribute('data-delete-clicks', '0');
 });
 
 test('repeated delete shortcut triggers only one action', async ({ calendar: { page } }) => {
   await installDeletion(page, { delay: 150 });
-  await page.keyboard.press('Meta+Shift+r');
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
+  await page.keyboard.press('Meta+b');
   await expect(page.locator('body')).toHaveAttribute('data-deletes', '1');
   await expect(page.locator('body')).toHaveAttribute('data-delete-clicks', '1');
 });
@@ -517,7 +517,7 @@ test('delete shortcut is configurable, toggleable, and survives older saved sett
   await evaluate(`chrome.storage.local.set({ shortcuts: { edit: ProtonCalentterShortcuts.defaults.edit, save: ProtonCalentterShortcuts.defaults.save } })`);
   const settings = await context.newPage();
   await settings.goto(`chrome-extension://${id}/settings.html`);
-  await expect(settings.locator('#delete')).toHaveText('Cmd + Shift + R');
+  await expect(settings.locator('#delete')).toHaveText('Cmd + B');
   await settings.locator('#delete').click();
   await settings.keyboard.press('Alt+d');
   await expect(settings.locator('#status')).toHaveText('Saved');
@@ -535,7 +535,7 @@ test('delete shortcut is configurable, toggleable, and survives older saved sett
 
 test('pending deletion stops when the feature is disabled', async ({ calendar: { page, evaluate } }) => {
   await installDeletion(page, { delay: 200 });
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await evaluate(`chrome.storage.local.set({ features: { delete: false } })`);
   await expect(page.locator('.confirm-delete')).toBeVisible();
   await expect(page.locator('body')).toHaveAttribute('data-deletes', '0');
@@ -543,7 +543,7 @@ test('pending deletion stops when the feature is disabled', async ({ calendar: {
 
 test('pending deletion expires instead of confirming a late dialog', async ({ calendar: { page } }) => {
   await installDeletion(page, { delay: 3200 });
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await expect(page.locator('.confirm-delete')).toBeVisible();
   await expect(page.locator('body')).toHaveAttribute('data-deletes', '0');
 });
@@ -586,7 +586,7 @@ async function installUndo(page, { vevent = { uid: { value: 'synthetic' } }, dup
 
 test('Undo in the deletion notification restores the event and saves it', async ({ calendar: { page } }) => {
   await installUndo(page);
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await expect(page.locator('body')).toHaveAttribute('data-deletes', '1');
   const undo = page.locator('.notification .pcal-undo-button');
   await expect(undo).toHaveText('Undo');
@@ -602,7 +602,7 @@ test('Undo in the deletion notification restores the event and saves it', async 
 
 test('Command-Z restores the deleted event once, but not while typing', async ({ calendar: { page } }) => {
   await installUndo(page);
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await expect(page.locator('.pcal-undo-button')).toBeVisible();
   await page.locator('#search').focus();
   await page.keyboard.press('Meta+z');
@@ -624,7 +624,7 @@ test('interrupting a restore leaves the duplicated event unsaved', async ({ cale
     const open = button.__reactProps$synthetic.onClick;
     button.__reactProps$synthetic.onClick = () => setTimeout(open, 300);
   });
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await expect(page.locator('.pcal-undo-button')).toBeVisible();
   await page.keyboard.press('Meta+z');
   await page.keyboard.press('a');
@@ -641,7 +641,7 @@ for (const [name, options] of [
 ]) {
   test(`does not offer undo for ${name} events`, async ({ calendar: { page } }) => {
     await installUndo(page, options);
-    await page.keyboard.press('Meta+Shift+r');
+    await page.keyboard.press('Meta+b');
     await expect(page.locator('.notification')).toBeVisible();
     await expect(page.locator('.pcal-undo-button')).toHaveCount(0);
     await page.keyboard.press('Meta+z');
@@ -651,7 +651,7 @@ for (const [name, options] of [
 
 test('undo waits for Proton to confirm the deletion', async ({ calendar: { page } }) => {
   await installUndo(page, { notify: false });
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await expect(page.locator('body')).toHaveAttribute('data-deletes', '1');
   await page.keyboard.press('Meta+z');
   await expect(page.locator('body')).toHaveAttribute('data-duplicates', '0');
@@ -659,7 +659,7 @@ test('undo waits for Proton to confirm the deletion', async ({ calendar: { page 
 
 test('undo follows the delete feature toggle', async ({ calendar: { page, evaluate } }) => {
   await installUndo(page);
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await expect(page.locator('.pcal-undo-button')).toBeVisible();
   await evaluate(`chrome.storage.local.set({ features: { delete: false } })`);
   await expect(page.locator('.pcal-undo-button')).toHaveCount(0);
@@ -671,12 +671,12 @@ test('the captured event is forgotten when deletion is interrupted or undo ends'
   const restoreDirectly = () => page.evaluate(() =>
     !document.dispatchEvent(new CustomEvent('proton-calentter:undo-restore', { cancelable: true })));
   await installUndo(page, { delay: 300 });
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await page.keyboard.press('Escape');
   await expect(page.locator('.confirm-delete')).toBeVisible();
   expect(await restoreDirectly()).toBe(false);
   await page.locator('.confirm-delete').evaluate(button => button.closest('form').remove());
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await expect(page.locator('.pcal-undo-button')).toBeVisible();
   await evaluate(`chrome.storage.local.set({ features: { delete: false } })`);
   await expect(page.locator('.pcal-undo-button')).toHaveCount(0);
@@ -921,7 +921,7 @@ test('delete shortcut confirms the default scope through the scope buttons', asy
   });
   await page.evaluate(() => new Promise(resolve => setTimeout(resolve)));
   const shown = page.evaluate(() => new Promise(resolve => document.body.addEventListener('show-prompt', resolve, { once: true })));
-  await page.keyboard.press('Meta+Shift+r');
+  await page.keyboard.press('Meta+b');
   await shown;
   await showRecurringPrompt(page, { kind: 'delete' });
   await expect(page.locator('body')).toHaveAttribute('data-confirms', '1');
