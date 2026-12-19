@@ -9,7 +9,7 @@ Better Proton Calendar. A small Chrome extension for `calendar.proton.me`.
 - Press **E** with an event card open to edit it, including previews opened from search.
 - Press **Enter** in a search-result preview to navigate to the event.
 - Pick a recurring event's scope (**This event**, **This and future events**, **All events**) with one click when updating or deleting it.
-- Press **Cmd + B** to delete and confirm from the preview card, compact editor, or full editor.
+- Press **Cmd + D** to delete and confirm from the preview card, compact editor, or full editor.
 - After deleting from a preview card with the shortcut, press **Cmd + Z** or click **Undo** in the "Event deleted" notification to restore it.
 - When saving an event moves the calendar to its new date, press **D** to return to the exact view you were on.
 - Press **Shift + ←/→** in week view to move it by one day instead of a week.
@@ -24,7 +24,7 @@ Better Proton Calendar. A small Chrome extension for `calendar.proton.me`.
 4. Disable the two original Tampermonkey scripts to avoid duplicate controls.
 5. Refresh Proton Calendar. Pin **Proton Calentter** in Chrome's extensions menu for easy access to settings.
 
-No build step or Tampermonkey installation is needed. After updating the files, click **Reload** on the extension in `chrome://extensions`, then refresh the calendar. The current version is **1.5.2**; verify that Chrome shows this version after reloading. Earlier search-shortcut updates also reported 1.1.0.
+No build step or Tampermonkey installation is needed. After updating the files, click **Reload** on the extension in `chrome://extensions`, then refresh the calendar. The current version is **1.5.3**; verify that Chrome shows this version after reloading. Earlier search-shortcut updates also reported 1.1.0.
 
 ## Shortcuts
 
