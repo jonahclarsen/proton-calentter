@@ -147,6 +147,61 @@ test('copies fresh title, multiline description, and both', async ({ calendar: {
   await expect(page.locator('body')).toHaveAttribute('data-clipboard', 'Updated title\nFirst line\nSecond line reference');
 });
 
+test('T, D and B copy while the copy buttons are visible', async ({ calendar: { page, evaluate } }) => {
+  const body = page.locator('body');
+  const title = 'Planning https://example.com/notes and WWW.example.org';
+  const description = 'First line\nSecond line reference';
+  const clear = () => page.evaluate(() => { document.body.dataset.clipboard = 'none'; });
+  const expectIgnored = async key => {
+    await clear();
+    await page.keyboard.press(key);
+    await page.waitForTimeout(50);
+    await expect(body).toHaveAttribute('data-clipboard', 'none');
+  };
+  for (const [key, text] of [['t', title], ['d', description], ['b', `${title}\n${description}`]]) {
+    await page.keyboard.press(key);
+    await expect(body).toHaveAttribute('data-clipboard', text);
+  }
+  await expect(page.locator('.pcal-copy-bar')).toContainText('Copied');
+  await expectIgnored('Alt+t');
+  await expectIgnored('Shift+T');
+  await page.locator('#search').focus();
+  await expectIgnored('t');
+  await expect(page.locator('#search')).toHaveValue('t');
+  await page.locator('#search').blur();
+  await openEditor(page);
+  await page.getByRole('button', { name: 'Cancel', exact: true }).focus();
+  await expectIgnored('t');
+  await page.locator('form').evaluate(form => form.remove());
+  // Another shortcut assigned to the same key wins.
+  await evaluate(`chrome.storage.local.set({ shortcuts: { edit: { key: 't', meta: false, ctrl: false, alt: false, shift: false } } })`);
+  await expectIgnored('t');
+  await expect(body).toHaveAttribute('data-edits', '1');
+  await evaluate('chrome.storage.local.set({ shortcuts: {}, features: { copy: false } })');
+  await expect(page.locator('.pcal-copy-bar')).toHaveCount(0);
+  await expectIgnored('t');
+});
+
+test('D copies instead of returning while a card is open, even without a description', async ({ calendar: { page } }) => {
+  const card = await page.locator('.eventpopover').evaluate(element => element.outerHTML);
+  await moveOnSave(page);
+  await page.evaluate(html => {
+    document.body.insertAdjacentHTML('beforeend', html);
+    document.querySelector('.pcal-copy-bar')?.remove();
+  }, card);
+  await expect(page.locator('.pcal-copy-bar')).toBeVisible();
+  await page.keyboard.press('d');
+  await expect(page.locator('body')).toHaveAttribute('data-clipboard', 'First line\nSecond line reference');
+  await page.locator('.text-pre-wrap').evaluate(element => element.remove());
+  await expect(page.getByRole('button', { name: 'Copy description' })).toBeDisabled();
+  await page.keyboard.press('d');
+  await page.waitForTimeout(100);
+  await expect(page).toHaveURL(/\/12\/3$/);
+  await page.locator('.eventpopover').evaluate(element => element.remove());
+  await page.keyboard.press('d');
+  await expect(page).toHaveURL(/\/11\/14\/6$/);
+});
+
 test('recovers after SPA body replacement and late descriptions without duplicating controls', async ({ calendar: { page } }) => {
   await page.locator('.eventpopover-body').evaluate(element => { element.innerHTML = '<div>Example calendar</div>'; });
   await expect(page.locator('.pcal-copy-bar')).toHaveCount(1);
@@ -943,6 +998,8 @@ test('recurring buttons follow their feature toggle', async ({ calendar: { page,
 // A save that moves the event makes Proton navigate to its new date.
 async function moveOnSave(page, mode = 'pushed') {
   await page.evaluate(mode => {
+    // With a card open, D copies its description instead.
+    document.querySelector('.eventpopover')?.remove();
     history.pushState(null, '', '/u/14/week/2026/11/14/6');
     document.body.dataset.pops = '0';
     window.addEventListener('popstate', () => { document.body.dataset.pops = String(Number(document.body.dataset.pops) + 1); });
@@ -971,6 +1028,7 @@ for (const mode of ['pushed', 'replaced']) {
 
 test('D ignores navigation without a save, typing, dialogs and later navigation', async ({ calendar: { page } }) => {
   await page.evaluate(() => {
+    document.querySelector('.eventpopover').remove();
     history.pushState(null, '', '/u/14/week/2026/11/14');
     history.pushState(null, '', '/u/14/week/2026/11/21');
   });

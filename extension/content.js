@@ -105,6 +105,7 @@
     }
   }
 
+  const copyKeys = ['t', 'd', 'b'];
   function makeCopyButton(label, readText) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -164,10 +165,12 @@
       body.prepend(bar);
     }
     const hasDescription = !!getDescription(popover);
-    for (const button of Array.from(bar.children).slice(1)) {
-      button.disabled = !hasDescription;
-      button.title = hasDescription ? '' : 'No description';
-    }
+    [...bar.children].forEach((button, index) => {
+      const enabled = !index || hasDescription;
+      button.disabled = !enabled;
+      button.title = enabled ? copyKeys[index].toUpperCase() : 'No description';
+      button.setAttribute('aria-keyshortcuts', copyKeys[index].toUpperCase());
+    });
   }
 
   // Proton's recurring update/delete prompts: one button per scope instead of radios plus Update/Delete.
@@ -624,6 +627,19 @@
       event.preventDefault();
       event.stopImmediatePropagation();
       return;
+    }
+    // While a card shows its copy buttons, their keys take priority over the return shortcut, but not over other custom shortcuts.
+    const copyIndex = event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ? -1 : copyKeys.indexOf(event.key.toLowerCase());
+    if (features.copy && copyIndex >= 0 && !typing(target) && !typing(document.activeElement) &&
+        !Object.entries(shortcuts).some(([action, shortcut]) => action !== 'back' && shortcutsAPI.matches(event, shortcut))) {
+      const copyButton = bars.get(activeCard(target))?.children[copyIndex];
+      if (visible(copyButton)) {
+        // A disabled button still claims its key, so D never changes the view behind an open card.
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        copyButton.click();
+        return;
+      }
     }
     if (returnTo && features.back && shortcutsAPI.matches(event, shortcuts.back) && returnTo.url !== location.href &&
         !typing(target) && !typing(document.activeElement) &&

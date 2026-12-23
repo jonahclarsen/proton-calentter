@@ -3,7 +3,7 @@
 Better Proton Calendar. A small Chrome extension for `calendar.proton.me`.
 
 - Click web and app links in event titles and descriptions, including `plinth://playlist/`.
-- Copy an event's title, description, or both from its preview card.
+- Copy an event's title, description, or both from its preview card, using the buttons or **T**, **D**, or **B**.
 - Press **Cmd + Enter** in the description field to save.
 - Press **Enter** in any other field of the full event editor, or with nothing focused, to save.
 - Press **E** with an event card open to edit it, including previews opened from search.
@@ -24,7 +24,7 @@ Better Proton Calendar. A small Chrome extension for `calendar.proton.me`.
 4. Disable the two original Tampermonkey scripts to avoid duplicate controls.
 5. Refresh Proton Calendar. Pin **Proton Calentter** in Chrome's extensions menu for easy access to settings.
 
-No build step or Tampermonkey installation is needed. After updating the files, click **Reload** on the extension in `chrome://extensions`, then refresh the calendar. The current version is **1.5.3**; verify that Chrome shows this version after reloading. Earlier search-shortcut updates also reported 1.1.0.
+No build step or Tampermonkey installation is needed. After updating the files, click **Reload** on the extension in `chrome://extensions`, then refresh the calendar. The current version is **1.5.4**; verify that Chrome shows this version after reloading. Earlier search-shortcut updates also reported 1.1.0.
 
 ## Shortcuts
 
@@ -40,7 +40,7 @@ Proton has no event trash, so undo recreates the event through Proton's own **Du
 
 ## Return after move
 
-When saving an event (including confirming a recurring scope) makes Proton navigate to a different date or view within ten seconds, the extension remembers the exact URL you were on, including unusual ones such as a week view that starts mid-week. Press **D** to go back there without reloading. It works once per move, and only until you navigate elsewhere yourself; otherwise **D** is left to Proton. It is ignored while typing or with a dialog open, and follows the **Return shortcut** toggle.
+When saving an event (including confirming a recurring scope) makes Proton navigate to a different date or view within ten seconds, the extension remembers the exact URL you were on, including unusual ones such as a week view that starts mid-week. Press **D** to go back there without reloading. It works once per move, and only until you navigate elsewhere yourself; otherwise **D** is left to Proton. It is ignored while typing, with a dialog open, or while an event card's copy buttons are visible (where **D** copies the description), and follows the **Return shortcut** toggle.
 
 ## Day shift
 
@@ -52,7 +52,7 @@ Proton's "Update recurring event" and "Delete recurring event" prompts show a bu
 
 Disabling links or copy buttons removes the extension's additions from already-open cards immediately. Shortcut settings and feature toggles persist locally; resetting shortcuts leaves feature toggles unchanged. Disable any older Karabiner mapping for the same shortcut so the keys reach the extension.
 
-Copy buttons read the current event at click time and preserve description line breaks. Description and combined-copy buttons are disabled when there is no description. Web links open in a new tab. App links using `scheme://` URLs open through the browser’s registered app handler; Chrome may ask you to confirm opening the app. Executable, local-file, and browser-internal URLs are not linked.
+Copy buttons read the current event at click time and preserve description line breaks. Description and combined-copy buttons are disabled when there is no description. While the buttons are visible, **T**, **D**, and **B** click Copy title, Copy description, and Copy both. These keys are fixed, ignored while typing or with a dialog open, and follow the **Copy buttons** toggle. They take priority over the default return shortcut (**D**), but yield to any other shortcut you assign to the same key. Web links open in a new tab. App links using `scheme://` URLs open through the browser’s registered app handler; Chrome may ask you to confirm opening the app. Executable, local-file, and browser-internal URLs are not linked.
 
 ## Privacy
 
@@ -69,7 +69,7 @@ pnpm check
 pnpm test
 ```
 
-The browser tests load the actual unpacked extension into Chromium and serve synthetic calendar markup locally through request interception. They cover linkification, copying, SPA updates, all three deletion views, confirmation scope and cancellation, one-click recurring scope buttons, undo via notification and Cmd + Z with its safeguards, feature toggles, returning after a save moves the view, day shifting, keyboard safeguards, settings persistence, and both color schemes. Clipboard calls are stubbed inside the extension's isolated world so tests do not change your clipboard. No Proton login or personal event data is needed.
+The browser tests load the actual unpacked extension into Chromium and serve synthetic calendar markup locally through request interception. They cover linkification, copying by button and key, SPA updates, all three deletion views, confirmation scope and cancellation, one-click recurring scope buttons, undo via notification and Cmd + Z with its safeguards, feature toggles, returning after a save moves the view, day shifting, keyboard safeguards, settings persistence, and both color schemes. Clipboard calls are stubbed inside the extension's isolated world so tests do not change your clipboard. No Proton login or personal event data is needed.
 
 The macOS Codex sandbox used for this project blocks Chromium from launching; agents should run browser tests with approved execution outside that sandbox. A launch failure reporting `Target page, context or browser has been closed`, `SIGABRT`, and `kill EPERM` occurs before test assertions run. In unfamiliar environments, `pnpm test --max-failures=1` stops quickly for diagnosis. `pnpm check` works inside the sandbox.
 
