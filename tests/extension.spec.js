@@ -1052,7 +1052,10 @@ test('Shift + arrows move the week view by one day', async ({ calendar: { page, 
   await page.keyboard.press('Shift+ArrowLeft');
   await expect(page).toHaveURL(/\/u\/14\/week\/2026\/11\/21\/6$/);
   // The default view shows today's week.
-  await page.clock.setFixedTime(new Date(2026, 10, 25, 12));
+  // The page clock does not reach the extension's isolated world, so fix its date there.
+  await evaluate(`{ const RealDate = Date; globalThis.Date = class extends RealDate {
+    constructor(...args) { args.length ? super(...args) : super(2026, 10, 25, 12); }
+  }; }`);
   await page.evaluate(() => history.pushState(null, '', '/u/14/'));
   await page.keyboard.press('Shift+ArrowRight');
   await expect(page).toHaveURL(/\/u\/14\/week\/2026\/11\/23\/6$/);
