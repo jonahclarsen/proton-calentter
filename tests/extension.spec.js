@@ -202,6 +202,48 @@ test('D copies instead of returning while a card is open, even without a descrip
   await expect(page).toHaveURL(/\/11\/14\/6$/);
 });
 
+test('Option-G opens the first title link, else the first description link', async ({ calendar: { page, evaluate }, context }) => {
+  const opens = async (url, press = () => page.keyboard.press('Alt+g')) => {
+    const popup = context.waitForEvent('page', { timeout: 5000 });
+    await press();
+    const opened = await popup;
+    await expect(opened).toHaveURL(url);
+    await opened.close();
+    await page.bringToFront();
+  };
+  const ignored = async () => {
+    const count = context.pages().length;
+    await page.keyboard.press('Alt+g');
+    await page.waitForTimeout(200);
+    expect(context.pages()).toHaveLength(count);
+  };
+  await opens('https://example.com/notes');
+  // macOS reports the symbol Option + G types.
+  await opens('https://example.com/notes', () => page.evaluate(() => document.body.dispatchEvent(
+    new KeyboardEvent('keydown', { key: '©', code: 'KeyG', altKey: true, bubbles: true, cancelable: true }))));
+  await page.locator('#search').focus();
+  await ignored();
+  await page.locator('#search').blur();
+  await openEditor(page);
+  await page.getByRole('button', { name: 'Cancel', exact: true }).focus();
+  await ignored();
+  await page.locator('form').evaluate(form => form.remove());
+  await page.locator('.eventpopover-title').evaluate(element => { element.textContent = 'No link'; });
+  await page.locator('.text-pre-wrap').evaluate(element => {
+    element.innerHTML = '<a href="mailto:someone@example.com">Email</a> https://example.com/first <a href="https://example.net">reference</a>';
+  });
+  await opens('https://example.com/first');
+  await evaluate('chrome.storage.local.set({ features: { links: false } })');
+  await expect(page.locator('.text-pre-wrap a')).toHaveCount(2);
+  await opens('https://example.com/first');
+  await expect(page.locator('.text-pre-wrap a')).toHaveCount(2);
+  await evaluate('chrome.storage.local.set({ features: { link: false } })');
+  await ignored();
+  await evaluate('chrome.storage.local.set({ features: {} })');
+  await page.locator('.text-pre-wrap').evaluate(element => { element.textContent = 'No link'; });
+  await ignored();
+});
+
 test('recovers after SPA body replacement and late descriptions without duplicating controls', async ({ calendar: { page } }) => {
   await page.locator('.eventpopover-body').evaluate(element => { element.innerHTML = '<div>Example calendar</div>'; });
   await expect(page.locator('.pcal-copy-bar')).toHaveCount(1);
@@ -536,12 +578,12 @@ test('repeated delete shortcut triggers only one action', async ({ calendar: { p
 test('all feature checkboxes apply immediately and persist', async ({ calendar: { page, id }, context }) => {
   const settings = await context.newPage();
   await settings.goto(`chrome-extension://${id}/settings.html`);
-  await expect(settings.getByRole('checkbox')).toHaveCount(9);
+  await expect(settings.getByRole('checkbox')).toHaveCount(10);
   await settings.getByRole('checkbox', { name: 'Clickable links' }).uncheck();
   await expect(page.locator('.eventpopover-title a')).toHaveCount(0);
   await settings.getByRole('checkbox', { name: 'Copy buttons' }).uncheck();
   await expect(page.locator('.pcal-copy-bar')).toHaveCount(0);
-  for (const name of ['Recurring buttons', 'Save shortcut', 'Edit shortcut', 'Delete shortcut', 'Navigate shortcut', 'Return shortcut', 'Day shortcuts']) {
+  for (const name of ['Recurring buttons', 'Save shortcut', 'Edit shortcut', 'Link shortcut', 'Delete shortcut', 'Navigate shortcut', 'Return shortcut', 'Day shortcuts']) {
     await settings.getByRole('checkbox', { name, exact: true }).uncheck();
   }
   await expect(settings.locator('#save')).toBeDisabled();

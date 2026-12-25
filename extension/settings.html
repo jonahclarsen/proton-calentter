@@ -18,6 +18,7 @@
       <label><input type="checkbox" data-feature="save" disabled>Save shortcut</label>
       <label><input type="checkbox" data-feature="edit" disabled>Edit shortcut</label>
       <label><input type="checkbox" data-feature="navigate" disabled>Navigate shortcut</label>
+      <label title="Open the first link in the title, or else the description"><input type="checkbox" data-feature="link" disabled>Link shortcut</label>
       <label title="Delete and confirm using Proton's selected scope"><input type="checkbox" data-feature="delete" disabled>Delete shortcut</label>
       <label title="Return to the view a save moved you away from"><input type="checkbox" data-feature="back" disabled>Return shortcut</label>
       <label title="Move the week view by one day"><input type="checkbox" data-feature="day" disabled>Day shortcuts</label>
@@ -29,6 +30,10 @@
     <div class="row">
       <label id="edit-label">Edit event</label>
       <button class="shortcut" id="edit" aria-labelledby="edit-label edit" title="Change shortcut" disabled></button>
+    </div>
+    <div class="row">
+      <label id="link-label">Open link</label>
+      <button class="shortcut" id="link" aria-labelledby="link-label link" title="Change shortcut" disabled></button>
     </div>
     <div class="row">
       <label id="delete-label">Delete event</label>

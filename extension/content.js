@@ -82,6 +82,19 @@
     return (description?.innerText || description?.textContent || '').trim();
   }
 
+  // The title's first link, else the description's. Works on copies when clickable links are off.
+  function firstLink(popover) {
+    for (const selector of ['.eventpopover-title', '.text-pre-wrap']) {
+      const element = popover.querySelector(selector);
+      if (!element) continue;
+      const source = features.links ? element : element.cloneNode(true);
+      linkify(source);
+      const link = [...source.querySelectorAll('a[href]')].find(({ href, protocol }) => href.includes('://') && !blockedProtocols.has(protocol));
+      if (link) return link;
+    }
+    return null;
+  }
+
   async function copyText(text) {
     try {
       await navigator.clipboard.writeText(text);
@@ -686,6 +699,14 @@
       // Preserve native activation of focused links and controls.
       if (target instanceof Element && target.closest('button, a, summary, [role="button"], [role="menuitem"], [role="option"]')) return;
       button = activeCard(target)?.querySelector('[data-testid="event-popover:open"]');
+    } else if (features.link && shortcutsAPI.matches(event, shortcuts.link) && !typing(target) && !typing(document.activeElement)) {
+      const card = activeCard(target);
+      const link = card && firstLink(card);
+      if (!link) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      link.click();
+      return;
     }
     if (!available(button)) return;
     event.preventDefault();
